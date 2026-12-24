@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.Line?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.shape.SVGPath?>
+
+<HBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="org.spkaras.controller.LoginController"
+      styleClass="login-root"
+      prefWidth="1200" prefHeight="750">
+
+    <!-- Panel Kiri: Identitas Aplikasi & Ilustrasi Sederhana -->
+    <StackPane styleClass="login-left-panel" HBox.hgrow="ALWAYS">
+        <!-- Dekorasi latar belakang sederhana (solid teal/biru) -->
+        <Pane maxWidth="Infinity" maxHeight="Infinity" mouseTransparent="true">
+            <SVGPath content="M 0,0 L 340,0 C 290,140 380,260 280,410 C 200,530 330,640 240,750 L 0,750 Z"
+                     styleClass="illustration-backdrop"/>
+        </Pane>
+
+        <VBox alignment="CENTER" spacing="22" styleClass="login-left-content">
+            <padding>
+                <Insets top="40" right="40" bottom="40" left="40"/>
+            </padding>
+
+            <!-- Judul & Deskripsi Aplikasi -->
+            <VBox alignment="CENTER" spacing="8" maxWidth="460">
+                <Label text="SPK ARAS" styleClass="app-brand-title"/>
+                <Label text="Sistem Pendukung Keputusan Penilaian Kinerja Pegawai"
+                       styleClass="app-brand-subtitle" wrapText="true"/>
+                <Label text="Kelurahan Munjuljaya, Purwakarta"
+                       styleClass="app-brand-location" wrapText="true"/>
+            </VBox>
+
+            <!-- Ilustrasi Sederhana Monitor & Evaluasi Kinerja (gaya desktop formal) -->
+            <Group>
+                <!-- Bayangan alas -->
+                <Rectangle x="20" y="255" width="380" height="10" arcWidth="6" arcHeight="6"
+                           styleClass="illus-floor"/>
+
+                <!-- Monitor Utama -->
+                <Rectangle x="85" y="45" width="250" height="165" arcWidth="8" arcHeight="8"
+                           styleClass="illus-monitor-frame"/>
+                <Rectangle x="97" y="57" width="226" height="130" arcWidth="4" arcHeight="4"
+                           styleClass="illus-monitor-screen"/>
+                <Circle centerX="210" centerY="198" radius="5" styleClass="illus-monitor-button"/>
+
+                <!-- Dudukan Monitor -->
+                <Rectangle x="192" y="210" width="36" height="36" styleClass="illus-monitor-stand"/>
+                <Rectangle x="155" y="244" width="110" height="11" arcWidth="4" arcHeight="4"
+                           styleClass="illus-monitor-base"/>
+
+                <!-- Konten Layar Monitor: WELCOME & Bar Chart Kinerja -->
+                <Label layoutX="146" layoutY="72" text="WELCOME" styleClass="illus-welcome-text"/>
+                <Line startX="130" startY="104" endX="290" endY="104" styleClass="illus-divider"/>
+
+                <!-- Grafik Batang Sederhana di Layar -->
+                <Rectangle x="142" y="142" width="20" height="32" arcWidth="2" arcHeight="2"
+                           styleClass="illus-chart-bar-1"/>
+                <Rectangle x="174" y="126" width="20" height="48" arcWidth="2" arcHeight="2"
+                           styleClass="illus-chart-bar-2"/>
+                <Rectangle x="206" y="114" width="20" height="60" arcWidth="2" arcHeight="2"
+                           styleClass="illus-chart-bar-3"/>
+                <Rectangle x="238" y="132" width="20" height="42" arcWidth="2" arcHeight="2"
+                           styleClass="illus-chart-bar-2"/>
+
+                <!-- Meja Kecil & Laptop di Kiri -->
+                <Rectangle x="28" y="180" width="88" height="8" arcWidth="2" arcHeight="2"
+                           styleClass="illus-desk-top"/>
+                <Line startX="40" startY="188" endX="34" endY="255" strokeWidth="4"
+                      styleClass="illus-desk-leg"/>
+                <Line startX="104" startY="188" endX="110" endY="255" strokeWidth="4"
+                      styleClass="illus-desk-leg"/>
+                <Rectangle x="48" y="146" width="48" height="30" arcWidth="3" arcHeight="3"
+                           styleClass="illus-mini-monitor"/>
+                <Rectangle x="66" y="176" width="12" height="4" styleClass="illus-desk-leg"/>
+
+                <!-- Aksen Dokumen / Checklist di Kanan -->
+                <Rectangle x="322" y="148" width="56" height="72" arcWidth="4" arcHeight="4"
+                           styleClass="illus-doc-card"/>
+                <Line startX="334" startY="166" endX="366" endY="166" strokeWidth="3"
+                      styleClass="illus-doc-line-accent"/>
+                <Line startX="334" startY="180" endX="366" endY="180" strokeWidth="2.5"
+                      styleClass="illus-doc-line"/>
+                <Line startX="334" startY="192" endX="358" endY="192" strokeWidth="2.5"
+                      styleClass="illus-doc-line"/>
+                <Line startX="334" startY="204" endX="362" endY="204" strokeWidth="2.5"
+                      styleClass="illus-doc-line"/>
+            </Group>
+
+            <Label text="Metode Additive Ratio Assessment (ARAS)"
+                   styleClass="app-brand-footer"/>
+        </VBox>
+    </StackPane>
+
+    <!-- Panel Kanan: Form Login -->
+    <VBox alignment="CENTER" styleClass="login-right-panel" minWidth="440" prefWidth="480">
+        <padding>
+            <Insets top="40" right="50" bottom="40" left="50"/>
+        </padding>
+
+        <VBox spacing="16" maxWidth="340" styleClass="login-form-box">
+            <VBox spacing="4">
+                <Label text="User Login" styleClass="login-form-title"/>
+                <Label text="Masuk ke sistem administrasi penilaian pegawai"
+                       styleClass="login-form-subtitle" wrapText="true"/>
+            </VBox>
+
+            <Region prefHeight="4"/>
+
+            <VBox spacing="6">
+                <Label text="Username" styleClass="form-label"/>
+                <TextField fx:id="usernameField"
+                           promptText="Masukkan username"
+                           styleClass="login-input"/>
+            </VBox>
+
+            <VBox spacing="6">
+                <Label text="Password" styleClass="form-label"/>
+                <PasswordField fx:id="passwordField"
+                               promptText="Masukkan password"
+                               styleClass="login-input"/>
+            </VBox>
+
+            <Label fx:id="messageLabel" styleClass="login-error-label" wrapText="true"/>
+
+            <VBox spacing="10">
+                <Button fx:id="loginButton"
+                        text="Masuk"
+                        maxWidth="Infinity"
+                        onAction="#handleLogin"
+                        styleClass="btn-login"/>
+
+                <Button fx:id="exitButton"
+                        text="Keluar"
+                        maxWidth="Infinity"
+                        onAction="#handleExit"
+                        styleClass="btn-exit"/>
+            </VBox>
+        </VBox>
+    </VBox>
+
+</HBox>

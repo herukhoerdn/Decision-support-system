@@ -1,0 +1,206 @@
+/* Halaman Login - Gaya Aplikasi Desktop Administrasi */
+
+.login-root {
+    -fx-background-color: #ffffff;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+}
+
+/* Panel Kiri */
+.login-left-panel {
+    -fx-background-color: #f1f5f9;
+}
+
+.illustration-backdrop {
+    -fx-fill: #e0f2fe;
+}
+
+.login-left-content {
+    -fx-alignment: center;
+}
+
+.app-brand-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f766e;
+}
+
+.app-brand-subtitle {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e293b;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+}
+
+.app-brand-location {
+    -fx-font-size: 13px;
+    -fx-text-fill: #475569;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+}
+
+.app-brand-footer {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748b;
+}
+
+/* Ilustrasi Vektor Datar */
+.illus-floor {
+    -fx-fill: #cbd5e1;
+}
+
+.illus-monitor-frame {
+    -fx-fill: #20aaa5;
+}
+
+.illus-monitor-screen {
+    -fx-fill: #ffffff;
+}
+
+.illus-monitor-button {
+    -fx-fill: #0f766e;
+}
+
+.illus-monitor-stand {
+    -fx-fill: #94a3b8;
+}
+
+.illus-monitor-base {
+    -fx-fill: #64748b;
+}
+
+.illus-welcome-text {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1d4ed8;
+}
+
+.illus-divider {
+    -fx-stroke: #e2e8f0;
+    -fx-stroke-width: 1.5;
+}
+
+.illus-chart-bar-1 {
+    -fx-fill: #93c5fd;
+}
+
+.illus-chart-bar-2 {
+    -fx-fill: #2563eb;
+}
+
+.illus-chart-bar-3 {
+    -fx-fill: #20aaa5;
+}
+
+.illus-desk-top {
+    -fx-fill: #2563eb;
+}
+
+.illus-desk-leg {
+    -fx-stroke: #334155;
+}
+
+.illus-mini-monitor {
+    -fx-fill: #bae6fd;
+    -fx-stroke: #2563eb;
+    -fx-stroke-width: 2;
+}
+
+.illus-doc-card {
+    -fx-fill: #ffffff;
+    -fx-stroke: #cbd5e1;
+    -fx-stroke-width: 1.5;
+}
+
+.illus-doc-line-accent {
+    -fx-stroke: #20aaa5;
+}
+
+.illus-doc-line {
+    -fx-stroke: #94a3b8;
+}
+
+/* Panel Kanan */
+.login-right-panel {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 0 0 0 1;
+}
+
+.login-form-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e293b;
+}
+
+.login-form-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748b;
+}
+
+.form-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #334155;
+}
+
+.login-input {
+    -fx-pref-height: 38px;
+    -fx-font-size: 13px;
+    -fx-background-color: #ffffff;
+    -fx-border-color: #cbd5e1;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 6 10 6 10;
+    -fx-text-fill: #1e293b;
+}
+
+.login-input:focused {
+    -fx-border-color: #2563eb;
+    -fx-border-width: 1.5;
+}
+
+.login-error-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #dc2626;
+    -fx-min-height: 18px;
+}
+
+.btn-login {
+    -fx-pref-height: 40px;
+    -fx-background-color: #2563eb;
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+    -fx-cursor: hand;
+}
+
+.btn-login:hover {
+    -fx-background-color: #1d4ed8;
+}
+
+.btn-login:pressed {
+    -fx-background-color: #1e40af;
+}
+
+.btn-exit {
+    -fx-pref-height: 40px;
+    -fx-background-color: #e2e8f0;
+    -fx-text-fill: #1e293b;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+    -fx-cursor: hand;
+}
+
+.btn-exit:hover {
+    -fx-background-color: #cbd5e1;
+}
+
+.btn-exit:pressed {
+    -fx-background-color: #94a3b8;
+}
