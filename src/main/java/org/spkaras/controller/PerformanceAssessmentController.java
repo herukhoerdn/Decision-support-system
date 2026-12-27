@@ -48,7 +48,7 @@ public class PerformanceAssessmentController extends VBox {
         setPadding(new Insets(20));
         getStyleClass().add("view-panel");
 
-        Label title = new Label("Penilaian Kinerja Pegawai");
+        Label title = new Label("Penilaian Kedisiplinan (C3) & Kualitas Pelayanan (C4)");
         title.getStyleClass().add("section-title");
 
         configureComboBoxes();
@@ -69,18 +69,44 @@ public class PerformanceAssessmentController extends VBox {
 
         Button saveButton = new Button("Simpan");
         saveButton.getStyleClass().add("btn-primary");
+        Button deleteButton = new Button("Hapus");
+        deleteButton.getStyleClass().add("btn-danger");
         Button refreshButton = new Button("Refresh");
 
         saveButton.setOnAction(e -> saveAssessment());
+        deleteButton.setOnAction(e -> deleteAssessment());
         refreshButton.setOnAction(e -> loadAssessments());
 
-        HBox buttons = new HBox(10, saveButton, refreshButton);
+        HBox buttons = new HBox(10, saveButton, deleteButton, refreshButton);
+
+        Label hint = new Label("Pilih pola kedisiplinan (C3) atau predikat kualitas pelayanan (C4) per pegawai.");
+        hint.getStyleClass().add("section-subtitle");
 
         criteriaCombo.setOnAction(e -> loadSubcriteria());
         periodCombo.setOnAction(e -> loadAssessments());
 
+        table.getSelectionModel().selectedItemProperty().addListener((obs, o, n) -> {
+            if (n != null) {
+                employeeCombo.getItems().stream()
+                        .filter(emp -> emp.getId() == n.getEmployeeId())
+                        .findFirst()
+                        .ifPresent(employeeCombo::setValue);
+                criteriaCombo.getItems().stream()
+                        .filter(c -> c.getId() == n.getCriteriaId())
+                        .findFirst()
+                        .ifPresent(c -> {
+                            criteriaCombo.setValue(c);
+                            loadSubcriteria();
+                            predicateCombo.getItems().stream()
+                                    .filter(sc -> sc.getLabel().equalsIgnoreCase(n.getPredicate()))
+                                    .findFirst()
+                                    .ifPresent(predicateCombo::setValue);
+                        });
+            }
+        });
+
         getChildren().addAll(
-                title,
+                new VBox(4, title, hint),
                 employeeRow,
                 assessmentRow,
                 buttons,
@@ -263,10 +289,8 @@ public class PerformanceAssessmentController extends VBox {
                     criteriaRepository.findAll()
                             .stream()
                             .filter(c ->
-                                    c.getCode().equals("C2")
-                                            || c.getCode().equals("C3")
+                                    c.getCode().equals("C3")
                                             || c.getCode().equals("C4")
-                                            || c.getCode().equals("C5")
                             )
                             .toList();
 
@@ -312,6 +336,10 @@ public class PerformanceAssessmentController extends VBox {
                 return;
             }
 
+            List<Integer> allowedCriteriaIds = criteriaCombo.getItems().stream()
+                    .map(Criteria::getId)
+                    .toList();
+
             List<PerformanceAssessment> all =
                     assessmentRepository.findAll();
 
@@ -319,6 +347,7 @@ public class PerformanceAssessmentController extends VBox {
                     all.stream()
                             .filter(a ->
                                     a.getPeriodId() == period.getId()
+                                            && allowedCriteriaIds.contains(a.getCriteriaId())
                             )
                             .toList()
             );
@@ -378,6 +407,25 @@ public class PerformanceAssessmentController extends VBox {
 
         } catch (SQLException e) {
             showAlert("Gagal menyimpan penilaian: " + e.getMessage());
+        }
+    }
+
+    private void deleteAssessment() {
+        PerformanceAssessment selected = table.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            showAlert("Pilih data penilaian yang ingin dihapus.");
+            return;
+        }
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setHeaderText("Hapus data penilaian terpilih?");
+        if (confirm.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+            try {
+                assessmentRepository.deleteById(selected.getId());
+                loadAssessments();
+                showAlert("Data penilaian berhasil dihapus.");
+            } catch (SQLException e) {
+                showAlert("Gagal menghapus penilaian: " + e.getMessage());
+            }
         }
     }
 

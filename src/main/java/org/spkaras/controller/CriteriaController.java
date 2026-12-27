@@ -24,6 +24,7 @@ public class CriteriaController {
             FXCollections.observableArrayList();
 
     private final TableView<Criteria> table = new TableView<>();
+    private final Label totalWeightLabel = new Label("Total Bobot: 0.000");
 
     public Parent createView() {
         BorderPane root = new BorderPane();
@@ -100,12 +101,17 @@ public class CriteriaController {
 
         Button editButton = new Button("Edit Kriteria");
         editButton.getStyleClass().add("btn-primary");
+        Button resetRocButton = new Button("Reset Bobot ROC");
+        resetRocButton.getStyleClass().add("btn-teal");
         Button refreshButton = new Button("Refresh");
 
         editButton.setOnAction(event -> editCriteria());
+        resetRocButton.setOnAction(event -> resetRocWeights());
         refreshButton.setOnAction(event -> loadCriteria());
 
-        HBox buttons = new HBox(10, editButton, refreshButton);
+        totalWeightLabel.getStyleClass().add("total-label");
+        HBox buttons = new HBox(10, editButton, resetRocButton, refreshButton, totalWeightLabel);
+        buttons.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
 
         VBox content = new VBox(14, header, table, buttons);
         VBox.setVgrow(table, javafx.scene.layout.Priority.ALWAYS);
@@ -124,8 +130,36 @@ public class CriteriaController {
             criteriaData.setAll(criteriaList);
             table.setItems(criteriaData);
 
+            double total = criteriaList.stream().mapToDouble(Criteria::getWeight).sum();
+            totalWeightLabel.setText(String.format(java.util.Locale.US, "Total Bobot: %.3f", total));
+
         } catch (SQLException e) {
             showError("Gagal mengambil data kriteria: " + e.getMessage());
+        }
+    }
+
+    private void resetRocWeights() {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setHeaderText("Reset bobot ROC ?");
+        confirm.setContentText("C1=0.457, C2=0.257, C3=0.156, C4=0.090, C5=0.040 (Total = 1.000, semua Benefit).");
+        if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+        try {
+            double[] weights = org.spkaras.service.DataProcessingService.getExcelRocWeights();
+            List<String> codes = List.of("C1", "C2", "C3", "C4", "C5");
+            for (int i = 0; i < codes.size(); i++) {
+                Criteria c = repository.findByCode(codes.get(i));
+                if (c != null) {
+                    repository.update(new Criteria(
+                            c.getId(), c.getCode(), c.getName(), "Benefit", weights[i], c.getDataSource()
+                    ));
+                }
+            }
+            loadCriteria();
+            showInfo("Bobot ROC berhasil direset");
+        } catch (SQLException e) {
+            showError("Gagal mereset bobot ROC: " + e.getMessage());
         }
     }
 

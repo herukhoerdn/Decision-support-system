@@ -30,17 +30,17 @@ public class MainLayoutController extends BorderPane {
 
         MenuBar menuBar = new MenuBar();
 
-        Menu menuPegawai = new Menu("Data Pegawai");
+        Menu menuPegawai = new Menu("DATA PEGAWAI");
         MenuItem itemPegawai = new MenuItem("Kelola Data Pegawai");
         itemPegawai.setOnAction(e -> showEmployees());
         menuPegawai.getItems().add(itemPegawai);
 
-        Menu menuPeriode = new Menu("Data Periode");
+        Menu menuPeriode = new Menu("DATA PERIODE");
         MenuItem itemPeriode = new MenuItem("Kelola Data Periode");
         itemPeriode.setOnAction(e -> showPeriods());
         menuPeriode.getItems().add(itemPeriode);
 
-        Menu menuKriteria = new Menu("Data Kriteria");
+        Menu menuKriteria = new Menu("DATA KRITERIA");
         MenuItem itemKriteria = new MenuItem("Kelola Data Kriteria");
         MenuItem itemSubcriteria = new MenuItem("Kelola Data Sub-Kriteria");
 
@@ -52,24 +52,40 @@ public class MainLayoutController extends BorderPane {
                 itemSubcriteria
         );
 
-        Menu menuProses = new Menu("Proses Metode");
+        Menu menuInput = new Menu("INPUT PENILAIAN");
 
-        MenuItem itemAttendance = new MenuItem("Data Kehadiran");
-        MenuItem itemAssessment = new MenuItem("Penilaian Kinerja Pegawai");
-        MenuItem itemAras = new MenuItem("Hasil Perhitungan ARAS");
+        MenuItem itemDailyAttendance = new MenuItem("C1 - Absensi Harian & Rekap");
+        MenuItem itemTechSkill = new MenuItem("C2 - Kemampuan Teknis");
+        MenuItem itemAssessment = new MenuItem("C3 & C4 - Kedisiplinan & Pelayanan");
+        MenuItem itemTeamwork = new MenuItem("C5 - Kerja Sama Tim & Kegiatan");
 
-        itemAttendance.setOnAction(e -> showAttendance());
+        itemDailyAttendance.setOnAction(e -> showAttendance());
+        itemTechSkill.setOnAction(e -> showTechnicalSkills());
         itemAssessment.setOnAction(e -> showAssessments());
+        itemTeamwork.setOnAction(e -> showTeamwork());
+
+        menuInput.getItems().addAll(
+                itemDailyAttendance,
+                itemTechSkill,
+                itemAssessment,
+                itemTeamwork
+        );
+
+        Menu menuProses = new Menu("PROSES ARAS");
+
+        MenuItem itemProcessing = new MenuItem("Pengolahan Data");
+        MenuItem itemAras = new MenuItem("Perhitungan & Hasil ARAS");
+
+        itemProcessing.setOnAction(e -> showDataProcessing());
         itemAras.setOnAction(e -> showAras());
 
         menuProses.getItems().addAll(
-                itemAttendance,
-                itemAssessment,
+                itemProcessing,
                 new SeparatorMenuItem(),
                 itemAras
         );
 
-        Menu menuKeluar = new Menu("Keluar");
+        Menu menuKeluar = new Menu("KELUAR");
         MenuItem itemKeluar = new MenuItem("Logout");
         itemKeluar.setOnAction(e -> onLogout.run());
         menuKeluar.getItems().add(itemKeluar);
@@ -78,11 +94,12 @@ public class MainLayoutController extends BorderPane {
                 menuPegawai,
                 menuPeriode,
                 menuKriteria,
+                menuInput,
                 menuProses,
                 menuKeluar
         );
 
-        Button homeButton = new Button("Home");
+        Button homeButton = new Button("HOME");
         homeButton.setOnAction(e -> showDashboard());
         homeButton.getStyleClass().add("home-button");
 
@@ -123,9 +140,7 @@ public class MainLayoutController extends BorderPane {
 
         try {
             Image logo = new Image(
-                    getClass().getResourceAsStream(
-                            "/images/logo_spk_aras.png"
-                    )
+                    getClass().getResourceAsStream("/images/logo_spk_aras.png")
             );
 
             ImageView logoView = new ImageView(logo);
@@ -204,21 +219,42 @@ public class MainLayoutController extends BorderPane {
 
     private void showAttendance() {
         setContent(
-                "Data Kehadiran",
-                new AttendanceController()
+                "Data Absensi Harian & Rekap C1",
+                new DailyAttendanceController()
+        );
+    }
+
+    private void showTechnicalSkills() {
+        setContent(
+                "Penilaian Kemampuan Teknis (C2)",
+                new TechnicalSkillController()
         );
     }
 
     private void showAssessments() {
         setContent(
-                "Penilaian Kinerja Pegawai",
+                "Penilaian Kedisiplinan & Kualitas Pelayanan",
                 new PerformanceAssessmentController()
+        );
+    }
+
+    private void showTeamwork() {
+        setContent(
+                "Kerja Sama Tim & Kegiatan Sosial (C5)",
+                new TeamworkController()
+        );
+    }
+
+    private void showDataProcessing() {
+        setContent(
+                "Pengolahan Data",
+                new DataProcessingController()
         );
     }
 
     private void showAras() {
         setContent(
-                "Hasil Perhitungan ARAS",
+                "Perhitungan & Hasil Metode ARAS",
                 new ArasCalculationController()
         );
     }

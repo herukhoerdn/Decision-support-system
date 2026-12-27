@@ -50,7 +50,6 @@ public class SubcriteriaRepository {
         return subcriteriaList;
     }
 
-    // Mengambil subkriteria berdasarkan ID kriteria
     public List<Subcriteria> findByCriteriaId(int criteriaId)
             throws SQLException {
 
@@ -123,6 +122,44 @@ public class SubcriteriaRepository {
             statement.setDouble(4, subcriteria.getNumericValue());
             statement.setInt(5, subcriteria.getId());
 
+            statement.executeUpdate();
+        }
+    }
+
+    public void save(Subcriteria subcriteria) throws SQLException {
+        String sql = """
+                INSERT INTO subcriteria (criteria_id, label, min_value, max_value, numeric_value)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(criteria_id, label) DO UPDATE SET
+                    min_value = excluded.min_value,
+                    max_value = excluded.max_value,
+                    numeric_value = excluded.numeric_value
+                """;
+
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, subcriteria.getCriteriaId());
+            statement.setString(2, subcriteria.getLabel());
+            if (subcriteria.getMinValue() == null) {
+                statement.setNull(3, java.sql.Types.REAL);
+            } else {
+                statement.setDouble(3, subcriteria.getMinValue());
+            }
+            if (subcriteria.getMaxValue() == null) {
+                statement.setNull(4, java.sql.Types.REAL);
+            } else {
+                statement.setDouble(4, subcriteria.getMaxValue());
+            }
+            statement.setDouble(5, subcriteria.getNumericValue());
+            statement.executeUpdate();
+        }
+    }
+
+    public void delete(int id) throws SQLException {
+        String sql = "DELETE FROM subcriteria WHERE id = ?";
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, id);
             statement.executeUpdate();
         }
     }

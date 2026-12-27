@@ -84,7 +84,6 @@ public class AttendanceRepository {
         return records;
     }
 
-    // Mengambil absensi berdasarkan pegawai dan periode
     public AttendanceRecord findByEmployeeAndPeriod(
             int employeeId,
             int periodId
@@ -110,6 +109,49 @@ public class AttendanceRepository {
         }
 
         return null;
+    }
+
+    public List<AttendanceRecord> findByPeriod(int periodId) throws SQLException {
+        List<AttendanceRecord> records = new ArrayList<>();
+        String sql = """
+                SELECT *
+                FROM attendance_records
+                WHERE period_id = ?
+                ORDER BY employee_id
+                """;
+
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, periodId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    records.add(mapResult(resultSet));
+                }
+            }
+        }
+        return records;
+    }
+
+    public void upsert(AttendanceRecord attendance) throws SQLException {
+        String sql = """
+                INSERT INTO attendance_records (
+                    employee_id, period_id, present_days, sick_days,
+                    permission_days, absent_days, late_count
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(employee_id, period_id) DO UPDATE SET
+                    present_days = excluded.present_days,
+                    sick_days = excluded.sick_days,
+                    permission_days = excluded.permission_days,
+                    absent_days = excluded.absent_days,
+                    late_count = excluded.late_count
+                """;
+
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            setParameters(statement, attendance);
+            statement.executeUpdate();
+        }
     }
 
     private void setParameters(

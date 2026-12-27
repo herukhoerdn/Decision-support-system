@@ -39,6 +39,9 @@ public class AssessmentPeriodController extends VBox {
         Button saveButton = new Button("Simpan");
         saveButton.getStyleClass().add("btn-primary");
         Button updateButton = new Button("Ubah");
+        Button deleteButton = new Button("Hapus");
+        deleteButton.getStyleClass().add("btn-danger");
+        Button clearButton = new Button("Bersihkan");
         Button refreshButton = new Button("Refresh");
 
         HBox form = new HBox(10,
@@ -52,6 +55,8 @@ public class AssessmentPeriodController extends VBox {
         HBox buttons = new HBox(10,
                 saveButton,
                 updateButton,
+                deleteButton,
+                clearButton,
                 refreshButton
         );
 
@@ -60,6 +65,8 @@ public class AssessmentPeriodController extends VBox {
 
         saveButton.setOnAction(e -> savePeriod());
         updateButton.setOnAction(e -> updatePeriod());
+        deleteButton.setOnAction(e -> deletePeriod());
+        clearButton.setOnAction(e -> clearForm());
         refreshButton.setOnAction(e -> loadPeriods());
 
         table.setOnMouseClicked(e -> {
@@ -163,6 +170,25 @@ public class AssessmentPeriodController extends VBox {
             showAlert("Hari kerja harus berupa angka.");
         } catch (SQLException e) {
             showAlert("Gagal mengubah periode: " + e.getMessage());
+        }
+    }
+
+    private void deletePeriod() {
+        if (selectedPeriod == null) {
+            showAlert("Pilih periode yang ingin dihapus.");
+            return;
+        }
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setHeaderText("Hapus periode '" + selectedPeriod.getPeriodName() + "'?");
+        if (confirm.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+            try {
+                repository.delete(selectedPeriod.getId());
+                clearForm();
+                loadPeriods();
+                showAlert("Periode berhasil dihapus.");
+            } catch (SQLException e) {
+                showAlert("Gagal menghapus periode (pastikan tidak ada data penilaian terhubung): " + e.getMessage());
+            }
         }
     }
 

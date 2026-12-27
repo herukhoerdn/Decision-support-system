@@ -66,4 +66,30 @@ public class CriteriaRepository {
             statement.executeUpdate();
         }
     }
+
+    public Criteria findByCode(String code) throws SQLException {
+        String sql = """
+                SELECT id, code, name, type, weight, data_source
+                FROM criteria
+                WHERE code = ?
+                """;
+
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, code);
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.next()) {
+                    return new Criteria(
+                            rs.getInt("id"),
+                            rs.getString("code"),
+                            rs.getString("name"),
+                            rs.getString("type"),
+                            rs.getDouble("weight"),
+                            rs.getString("data_source")
+                    );
+                }
+            }
+        }
+        return null;
+    }
 }

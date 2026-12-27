@@ -155,6 +155,8 @@ public class SubcriteriaController {
                 idColumn,
                 criteriaColumn,
                 labelColumn,
+                minColumn,
+                maxColumn,
                 numericColumn
         );
 
@@ -162,14 +164,19 @@ public class SubcriteriaController {
                 TableView.CONSTRAINED_RESIZE_POLICY
         );
 
+        Button addButton = new Button("+ Tambah");
+        addButton.getStyleClass().add("btn-primary");
         Button editButton = new Button("Edit Subkriteria");
-        editButton.getStyleClass().add("btn-primary");
+        Button deleteButton = new Button("Hapus");
+        deleteButton.getStyleClass().add("btn-danger");
         Button refreshButton = new Button("Refresh");
 
+        addButton.setOnAction(event -> addSubcriteria());
         editButton.setOnAction(event -> editSubcriteria());
+        deleteButton.setOnAction(event -> deleteSubcriteria());
         refreshButton.setOnAction(event -> loadSubcriteria());
 
-        HBox buttons = new HBox(10, editButton, refreshButton);
+        HBox buttons = new HBox(10, addButton, editButton, deleteButton, refreshButton);
 
         VBox content = new VBox(
                 14,
@@ -245,6 +252,87 @@ public class SubcriteriaController {
         }
 
         table.setItems(filtered);
+    }
+
+    private void addSubcriteria() {
+        Criteria selectedCriteria = filterCombo.getValue();
+        Dialog<Subcriteria> dialog = new Dialog<>();
+        dialog.setTitle("Tambah Subkriteria");
+        dialog.setHeaderText("Tambahkan pemetaan nilai subkriteria baru");
+
+        ButtonType saveButton = new ButtonType("Simpan", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(saveButton, ButtonType.CANCEL);
+
+        ComboBox<Criteria> criteriaChoice = new ComboBox<>(filterCombo.getItems());
+        criteriaChoice.setConverter(filterCombo.getConverter());
+        if (selectedCriteria != null) {
+            criteriaChoice.setValue(selectedCriteria);
+        } else if (!criteriaChoice.getItems().isEmpty()) {
+            criteriaChoice.getSelectionModel().selectFirst();
+        }
+
+        TextField labelField = new TextField();
+        TextField minField = new TextField();
+        TextField maxField = new TextField();
+        TextField numericField = new TextField();
+
+        VBox form = new VBox(10,
+                new Label("Kriteria"), criteriaChoice,
+                new Label("Label"), labelField,
+                new Label("Nilai Minimum (opsional)"), minField,
+                new Label("Nilai Maksimum (opsional)"), maxField,
+                new Label("Nilai Angka"), numericField
+        );
+        form.setPadding(new Insets(15));
+        dialog.getDialogPane().setContent(form);
+
+        dialog.setResultConverter(button -> {
+            if (button != saveButton) return null;
+            try {
+                Criteria c = criteriaChoice.getValue();
+                String label = labelField.getText().trim();
+                if (c == null || label.isEmpty()) {
+                    showWarning("Kriteria dan label harus diisi.");
+                    return null;
+                }
+                Double minVal = minField.getText().isBlank() ? null : Double.parseDouble(minField.getText().trim().replace(",", "."));
+                Double maxVal = maxField.getText().isBlank() ? null : Double.parseDouble(maxField.getText().trim().replace(",", "."));
+                double numVal = Double.parseDouble(numericField.getText().trim().replace(",", "."));
+                return new Subcriteria(0, c.getId(), label, minVal, maxVal, numVal);
+            } catch (NumberFormatException e) {
+                showWarning("Nilai harus berupa angka valid.");
+                return null;
+            }
+        });
+
+        dialog.showAndWait().ifPresent(sc -> {
+            try {
+                repository.save(sc);
+                loadSubcriteria();
+                showInfo("Subkriteria berhasil ditambahkan.");
+            } catch (SQLException e) {
+                showError("Gagal menambahkan subkriteria: " + e.getMessage());
+            }
+        });
+    }
+
+    private void deleteSubcriteria() {
+        Subcriteria selected = table.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            showWarning("Pilih subkriteria yang ingin dihapus.");
+            return;
+        }
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setHeaderText("Hapus subkriteria '" + selected.getLabel() + "'?");
+        if (confirm.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+            try {
+                repository.delete(selected.getId());
+                loadSubcriteria();
+                showInfo("Subkriteria berhasil dihapus.");
+            } catch (SQLException e) {
+                showError("Gagal menghapus subkriteria: " + e.getMessage());
+            }
+        }
     }
 
     private void editSubcriteria() {
