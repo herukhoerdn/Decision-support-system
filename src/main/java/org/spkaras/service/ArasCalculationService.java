@@ -75,7 +75,7 @@ public class ArasCalculationService {
             throw new IllegalStateException("Belum ada data pegawai.");
         }
 
-        // 1. Memetakan kriteria C1..C5
+        // 1. Memetakan kriteria C1 sampaiC5
         Map<String, Criteria> criteriaMap = new HashMap<>();
         for (Criteria criteria : criteriaList) {
             criteriaMap.put(criteria.getCode(), criteria);
@@ -111,15 +111,11 @@ public class ArasCalculationService {
                             + String.format(Locale.US, "%.4f", totalWeight)
             );
         }
-
-        // 2. Mengambil periode & jumlah hari kerja
         AssessmentPeriod period = periodRepository.findById(periodId);
         if (period == null || period.getWorkingDays() <= 0) {
             throw new IllegalStateException("Periode atau jumlah hari kerja tidak valid.");
         }
         int workingDays = period.getWorkingDays();
-
-        // 3. Sumber C1: prioritaskan rekap attendance_records, atau hitung dari daily_attendance_records
         Map<Integer, AttendanceRecord> attendanceMap = new HashMap<>();
         for (AttendanceRecord record : attendanceRepository.findByPeriod(periodId)) {
             attendanceMap.put(record.getEmployeeId(), record);
@@ -129,7 +125,6 @@ public class ArasCalculationService {
             dailyMap.computeIfAbsent(d.getEmployeeId(), k -> new ArrayList<>()).add(d);
         }
 
-        // 4. Sumber C2: technical_skill_assessments (modus) jika ada, fallback performance_assessments
         Map<Integer, List<TechnicalSkillAssessment>> techMap = new HashMap<>();
         for (TechnicalSkillAssessment t : technicalRepository.findByPeriod(periodId)) {
             techMap.computeIfAbsent(t.getEmployeeId(), k -> new ArrayList<>()).add(t);
@@ -137,8 +132,6 @@ public class ArasCalculationService {
         Map<String, Double> c2SubMap = dataProcessingService.loadSubcriteriaValueMap(
                 criteriaMap.get("C2").getId()
         );
-
-        // 5. Sumber C5: teamwork_attendance (jumlah hadir) jika ada, fallback performance_assessments
         List<TeamworkEvent> events = teamworkEventRepository.findByPeriod(periodId);
         Map<Integer, Integer> teamworkPresentCount = new HashMap<>();
         Set<Integer> teamworkRecordedEmployees = new HashSet<>();
@@ -183,8 +176,6 @@ public class ArasCalculationService {
                 }
                 c1 = (double) attendance.getPresentDays() / workingDays;
             }
-
-            // C2 = Modus dari 4 aspek kemampuan teknis (jika tersedia di tabel detail)
             double c2;
             List<TechnicalSkillAssessment> skills = techMap.get(employee.getId());
             if (skills != null && !skills.isEmpty()) {
@@ -193,14 +184,8 @@ public class ArasCalculationService {
             } else {
                 c2 = getAssessmentValue(employee, criteriaMap.get("C2"), assessmentMap);
             }
-
-            // C3 = Kedisiplinan
             double c3 = getAssessmentValue(employee, criteriaMap.get("C3"), assessmentMap);
-
-            // C4 = Kualitas Pelayanan
             double c4 = getAssessmentValue(employee, criteriaMap.get("C4"), assessmentMap);
-
-            // C5 = Jumlah kehadiran kegiatan kerja sama tim (jika tersedia di tabel detail)
             double c5;
             if (!events.isEmpty() && teamworkRecordedEmployees.contains(employee.getId())) {
                 int hadirCount = teamworkPresentCount.getOrDefault(employee.getId(), 0);
@@ -299,7 +284,7 @@ public class ArasCalculationService {
             throw new IllegalStateException("Nilai optimalitas S0 tidak valid.");
         }
 
-        // 11. Tahap 4: Si dan Ki = Si / S0 (tanpa pembulatan di tengah proses)
+        // 11. Tahap 4: Si dan Ki = Si / S0
         List<ArasResult> orderedResults = new ArrayList<>();
         for (int i = 0; i < alternatives.size(); i++) {
             AlternativeData alt = alternatives.get(i);
@@ -332,7 +317,7 @@ public class ArasCalculationService {
             ));
         }
 
-        // 12. Tahap 5: Perankingan sesuai Excel: RANK(Ki, range, 0) + COUNTIF(Ki sebelumnya) - 1
+        // 12. Tahap 5: Perankingan
         List<Integer> ranks = new ArrayList<>(Collections.nCopies(orderedResults.size(), 0));
         for (int i = 0; i < orderedResults.size(); i++) {
             double ki = orderedResults.get(i).getKi();
