@@ -40,12 +40,12 @@ public class ArasCalculationService {
             double[] a0,
             double[] columnSums,
             double s0,
-            List<MatrixRow> decisionMatrix,      // A0 + A1..An (raw X)
-            List<MatrixRow> transformedMatrix,   // A0 + A1..An (Benefit=x, Cost=1/x)
-            List<MatrixRow> normalizedMatrix,    // A0 + A1..An (R)
-            List<MatrixRow> weightedMatrix,      // A0 + A1..An (D = R * W)
-            List<ArasResult> orderedResults,     // A1..An with Si, Ki, Ranking
-            List<ArasResult> rankedResults       // Sorted by ranking ascending
+            List<MatrixRow> decisionMatrix,
+            List<MatrixRow> transformedMatrix,
+            List<MatrixRow> normalizedMatrix,
+            List<MatrixRow> weightedMatrix,
+            List<ArasResult> orderedResults,
+            List<ArasResult> rankedResults
     ) {}
 
     private static class AlternativeData {
@@ -218,8 +218,6 @@ public class ArasCalculationService {
                 }
             }
         }
-
-        // 8. Menentukan alternatif optimal A0 (sesuai Excel: Benefit=MAX, Cost=MIN)
         double[] a0 = new double[5];
         for (int j = 0; j < 5; j++) {
             final int col = j;
@@ -228,8 +226,6 @@ public class ArasCalculationService {
                     ? alternatives.stream().mapToDouble(a -> a.values[col]).min().orElseThrow()
                     : alternatives.stream().mapToDouble(a -> a.values[col]).max().orElseThrow();
         }
-
-        // 9. Tahap 2a: Transformasi Cost (1/x) / Benefit (x) sesuai rumus Excel
         double[] a0Transformed = new double[5];
         double[] columnSums = new double[5];
         for (int j = 0; j < 5; j++) {
@@ -371,9 +367,6 @@ public class ArasCalculationService {
                 rankedResults
         );
     }
-
-    // Pembulatan
-
     public static double round4(double value) {
         return BigDecimal.valueOf(value)
                 .setScale(4, RoundingMode.HALF_UP)
