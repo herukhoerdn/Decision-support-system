@@ -73,7 +73,7 @@ https://github.com/herukhoerdn/Decision-support-system
 | No. | Nama | Tugas |
 |---|---|---|
 | 1 | Heru Khoerudin | Pengembangan sistem dan perhitungan Excel |
-| 2 | Agfa Revalldy Muhtar | Perhitungan Excel |
+| 2 | Agfa Revalldy Muhtar | Perhitungan Excel dan Laporan | 
 | 3 | Ananda Sahrul Pratama | Laporan dan perhitungan Excel |
 | 4 | Dendi Gunawan | Perhitungan Excel dan pengumpulan data |
 | 5 | Haura Najla Arifin | PowerPoint dan laporan |
